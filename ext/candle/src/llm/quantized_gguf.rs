@@ -55,7 +55,7 @@ impl QuantizedGGUF {
             (model_id, None)
         };
 
-        let api = Api::new()
+        let api = crate::hub::async_api()
             .map_err(|e| candle_core::Error::Msg(format!("Failed to create HF API: {}", e)))?;
 
         let repo = api.model(actual_model_id.to_string());

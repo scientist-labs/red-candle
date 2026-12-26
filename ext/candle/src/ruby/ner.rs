@@ -2,7 +2,7 @@ use magnus::{function, method, prelude::*, Error, RModule, RArray, RHash, Ruby};
 use candle_transformers::models::bert::{BertModel, Config};
 use candle_core::{Device as CoreDevice, Tensor, DType, Module as CanModule};
 use candle_nn::{VarBuilder, Linear};
-use hf_hub::{api::sync::Api, Repo, RepoType};
+use hf_hub::{Repo, RepoType};
 use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use crate::ruby::{Device, Result};
@@ -40,7 +40,7 @@ impl NER {
         let device = device.unwrap_or(Device::best()).as_device()?;
 
         let result = (|| -> std::result::Result<(BertModel, TokenizerWrapper, Linear, NERConfig), Box<dyn std::error::Error + Send + Sync>> {
-            let api = Api::new()?;
+            let api = crate::hub::sync_api()?;
             let repo = api.repo(Repo::new(model_id.clone(), RepoType::Model));
 
             // Download model files
