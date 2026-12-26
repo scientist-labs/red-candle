@@ -6,7 +6,7 @@ use candle_transformers::models::llava::{
 use candle_transformers::models::llama::Cache;
 use candle_core::{Device as CoreDevice, Tensor, DType};
 use candle_nn::VarBuilder;
-use hf_hub::{api::sync::Api, Repo, RepoType};
+use hf_hub::{Repo, RepoType};
 use tokenizers::Tokenizer;
 use crate::ruby::{Device, Result};
 use crate::tokenizer::TokenizerWrapper;
@@ -47,7 +47,7 @@ impl VLM {
         let runtime_error = ruby.exception_runtime_error();
 
         let result = (|| -> std::result::Result<_, Box<dyn std::error::Error + Send + Sync>> {
-            let api = Api::new()?;
+            let api = crate::hub::sync_api()?;
             let repo = api.repo(Repo::new(model_id.clone(), RepoType::Model));
 
             // Download config files

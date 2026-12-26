@@ -1,4 +1,7 @@
 require "spec_helper"
+require "fileutils"
+require "json"
+require "tmpdir"
 
 # These specs verify that the HuggingFace cache directory is pre-created
 # when the Candle gem loads (at native extension init time).
@@ -46,5 +49,25 @@ RSpec.describe "HuggingFace cache directory creation" do
         # Expected to fail on model download, not on dir creation
       end
     }.not_to raise_error
+  end
+
+  it "loads a tokenizer from an existing HF_HOME snapshot" do
+    old_home, old_endpoint = ENV.values_at("HF_HOME", "HF_ENDPOINT")
+    Dir.mktmpdir do |dir|
+      ENV["HF_HOME"] = dir
+      ENV["HF_ENDPOINT"] = "http://127.0.0.1:1"
+      repo = File.join(dir, "hub", "models--local--cache-test")
+      snapshot = File.join(repo, "snapshots", "test-revision")
+      FileUtils.mkdir_p([File.join(repo, "refs"), snapshot])
+      File.write(File.join(repo, "refs", "main"), "test-revision")
+      model = {type: "WordLevel", vocab: {"[UNK]" => 0, "hello" => 1}, unk_token: "[UNK]"}
+      File.write(File.join(snapshot, "tokenizer.json"), JSON.generate(model: model))
+
+      tokenizer = Candle::Tokenizer.from_pretrained("local/cache-test")
+      expect(tokenizer.encode("hello")).to eq([1])
+    end
+  ensure
+    ENV["HF_HOME"] = old_home
+    ENV["HF_ENDPOINT"] = old_endpoint
   end
 end

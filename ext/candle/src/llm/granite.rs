@@ -3,7 +3,7 @@ use candle_nn::VarBuilder;
 use candle_transformers::models::granite::{
     Cache, Config, Granite as GraniteModel, GraniteConfig,
 };
-use hf_hub::{api::tokio::Api, Repo};
+use hf_hub::Repo;
 use tokenizers::Tokenizer;
 
 use super::{GenerationConfig, TextGeneration, TextGenerator, TokenizerWrapper};
@@ -41,7 +41,7 @@ impl Granite {
         device: Device,
         tokenizer_source: Option<&str>,
     ) -> CandleResult<Self> {
-        let api = Api::new()
+        let api = crate::hub::async_api()
             .map_err(|e| candle_core::Error::Msg(format!("Failed to create HF API: {}", e)))?;
 
         let repo = api.repo(Repo::model(model_id.to_string()));

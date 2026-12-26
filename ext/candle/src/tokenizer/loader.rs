@@ -28,7 +28,7 @@ impl TokenizerLoader {
 
     /// Download and load tokenizer from HuggingFace
     pub async fn from_hf_hub(repo_id: &str, filename: Option<&str>) -> CandleResult<Tokenizer> {
-        let api = Api::new()
+        let api = crate::hub::async_api()
             .map_err(|e| candle_core::Error::Msg(format!("Failed to create HF API: {}", e)))?;
         
         let repo = api.model(repo_id.to_string());

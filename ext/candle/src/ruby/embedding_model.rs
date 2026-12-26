@@ -180,8 +180,8 @@ impl EmbeddingModel {
     }
 
     fn build_embedding_model(model_id: &str, device: CoreDevice, model_type: EmbeddingModelType, embedding_size: Option<usize>, max_length: Option<usize>) -> Result<EmbeddingModelVariant> {
-        use hf_hub::{api::sync::Api, Repo, RepoType};
-        let api = Api::new().map_err(wrap_hf_err)?;
+        use hf_hub::{Repo, RepoType};
+        let api = crate::hub::sync_api().map_err(wrap_hf_err)?;
         let repo = Repo::new(model_id.to_string(), RepoType::Model);
         match model_type {
             EmbeddingModelType::JinaBert => {
@@ -276,8 +276,8 @@ impl EmbeddingModel {
     }
 
     fn build_tokenizer(tokenizer_id: String, max_length: Option<usize>) -> Result<TokenizerWrapper> {
-        use hf_hub::{api::sync::Api, Repo, RepoType};
-        let tokenizer_path = Api::new()
+        use hf_hub::{Repo, RepoType};
+        let tokenizer_path = crate::hub::sync_api()
                 .map_err(wrap_hf_err)?
                 .repo(Repo::new(
                     tokenizer_id,

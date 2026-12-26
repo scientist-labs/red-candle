@@ -64,11 +64,11 @@ end
 ## Model Storage
 
 Models are automatically downloaded and cached when you first use them. They are stored in:
-- **Location**: `~/.cache/huggingface/hub/`
+- **Location**: `~/.cache/huggingface/hub/` by default, or `$HF_HOME/hub/` when you set `HF_HOME`
 - **Size**: Models range from ~100MB (embeddings) to several GB (LLMs)
 - **Reuse**: Models are downloaded once and reused across sessions
 
-To check your cache or manage storage:
+Set `HF_ENDPOINT` to use a different Hub endpoint. The examples below use the default cache.
 ```bash
 # View cache contents
 ls -la ~/.cache/huggingface/hub/

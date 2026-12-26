@@ -1,7 +1,6 @@
 use candle_core::{DType, Device, Result as CandleResult, Tensor};
 use candle_transformers::models::phi::{Config, Model as PhiModel};
 use candle_transformers::models::phi3::{Config as Phi3Config, Model as Phi3Model};
-use hf_hub::api::tokio::Api;
 use tokenizers::Tokenizer;
 
 use crate::llm::{GenerationConfig, TextGeneration, TextGenerator, TokenizerWrapper};
@@ -40,7 +39,7 @@ impl Phi {
     
     /// Load a Phi model from HuggingFace with optional custom tokenizer
     pub async fn from_pretrained_with_tokenizer(model_id: &str, device: Device, tokenizer_source: Option<&str>) -> CandleResult<Self> {
-        let api = Api::new()
+        let api = crate::hub::async_api()
             .map_err(|e| candle_core::Error::Msg(format!("Failed to create HF API: {}", e)))?;
 
         let repo = api.model(model_id.to_string());

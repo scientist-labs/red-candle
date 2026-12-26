@@ -4,7 +4,7 @@ use ::candle_core::Tensor as CoreTensor;
 
 use crate::ruby::Result;
 
-/// Ensures the HuggingFace cache directory exists before Api::new() is called.
+/// Ensures the HuggingFace cache directory exists before a model loader runs.
 ///
 /// The hf_hub crate stores downloaded models in a "hub" subdirectory under the
 /// cache root. When the parent directory doesn't exist, hf_hub may fail to

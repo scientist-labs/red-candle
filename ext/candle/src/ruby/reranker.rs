@@ -14,7 +14,7 @@ use candle_transformers::models::qwen3::{
 };
 use candle_core::{Device as CoreDevice, Tensor, IndexOp, DType};
 use candle_nn::{VarBuilder, Linear, Module, ops::sigmoid};
-use hf_hub::{api::sync::Api, Repo, RepoType};
+use hf_hub::{Repo, RepoType};
 use tokenizers::{EncodeInput, Tokenizer};
 use std::cell::RefCell;
 use crate::ruby::{Device, Result};
@@ -71,7 +71,7 @@ impl Reranker {
         let runtime_error = ruby.exception_runtime_error();
 
         let result = (|| -> std::result::Result<(RerankerModel, TokenizerWrapper), Box<dyn std::error::Error + Send + Sync>> {
-            let api = Api::new()?;
+            let api = crate::hub::sync_api()?;
             let repo = api.repo(Repo::new(model_id.clone(), RepoType::Model));
 
             // Download model files
